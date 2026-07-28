@@ -1,0 +1,6 @@
+{
+  "name": "EstateIntelligence CRM",
+  "description": "AI-Powered Real Estate Intelligence & CRM Platform with Natural Language Property Matching",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

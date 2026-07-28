@@ -1,0 +1,331 @@
+import { Property } from '../types';
+
+export const PROPERTIES_DATA: Property[] = [
+  {
+    id: 'prop-1',
+    title: 'Modern Waterfront Penthouse & Sky Garden',
+    price: 1850000,
+    priceDisplay: '$1,850,000',
+    estimatedMonthly: 8950,
+    address: '450 Biscayne Bay Blvd, Apt 3801',
+    city: 'Miami',
+    state: 'FL',
+    locationTag: 'Biscayne Bay, Miami',
+    bedrooms: 3,
+    bathrooms: 3.5,
+    sqft: 2850,
+    sqftDisplay: '2,850 sq ft',
+    image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80',
+    images: [
+      'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1600573472591-ee6b68d14c68?auto=format&fit=crop&w=1200&q=80'
+    ],
+    matchScore: 98,
+    featured: true,
+    propertyType: 'Residential',
+    amenities: ['Private Elevator', 'Infinity Pool Access', 'Floor-to-Ceiling Glass', 'Smart Home System', 'Organic Sky Garden', '24/7 Concierge', 'Valet Parking'],
+    description: 'Experience unmatched luxury living in this sprawling 3-bedroom waterfront penthouse overlooking Biscayne Bay. Features private elevator access, custom Italian marble finishes, floor-to-ceiling soundproof glass, and an expansive private sky garden terrace.',
+    floorPlanAvailable: true,
+    agent: {
+      id: 'agent-1',
+      name: 'Sarah Jenkins',
+      title: 'Senior Luxury Director',
+      rating: 4.9,
+      reviewsCount: 128,
+      phone: '(305) 892-4410',
+      email: 'sarah.j@estateintel.com',
+      avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80'
+    },
+    lat: 25.7743,
+    lng: -80.1937,
+    nearbyLandmarks: {
+      schools: [{ name: 'Bayfront Prep Academy', distance: '0.4 miles' }],
+      parks: [{ name: 'Museum Park & Waterfront Promenade', distance: '0.2 miles' }],
+      transit: [{ name: 'Government Center Metromover', distance: '0.5 miles' }]
+    }
+  },
+  {
+    id: 'prop-2',
+    title: 'Silicon Valley Smart Luxury Villa',
+    price: 2450000,
+    priceDisplay: '$2,450,000',
+    estimatedMonthly: 11800,
+    address: '1280 University Ave',
+    city: 'Palo Alto',
+    state: 'CA',
+    locationTag: 'Downtown Palo Alto',
+    bedrooms: 4,
+    bathrooms: 4,
+    sqft: 3400,
+    sqftDisplay: '3,400 sq ft',
+    image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
+    images: [
+      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1600566753086-30f13f0b5ef3?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80'
+    ],
+    matchScore: 94,
+    featured: true,
+    propertyType: 'Residential',
+    amenities: ['Solar Power + Powerwall', 'Tesla Supercharger', 'Heated Saltwater Pool', 'Acoustic Studio/Office', 'Smart Security', 'Wine Cellar'],
+    description: 'Designed for modern tech visionaries, this immaculate Palo Alto residence seamlessly merges eco-sustainable architecture with high-tech living. Walking distance to Stanford University and downtown tech campuses.',
+    floorPlanAvailable: true,
+    agent: {
+      id: 'agent-2',
+      name: 'Michael Chen',
+      title: 'Principal Broker',
+      rating: 4.95,
+      reviewsCount: 210,
+      phone: '(650) 412-9830',
+      email: 'm.chen@estateintel.com',
+      avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=200&q=80'
+    },
+    lat: 37.4419,
+    lng: -122.1430,
+    nearbyLandmarks: {
+      schools: [{ name: 'Palo Alto High School', distance: '0.6 miles' }],
+      parks: [{ name: 'Rinconada Park', distance: '0.3 miles' }],
+      transit: [{ name: 'Palo Alto Caltrain Station', distance: '0.5 miles' }]
+    }
+  },
+  {
+    id: 'prop-3',
+    title: 'The Cyber-Hub Eco Townhome (3BHK)',
+    price: 980000,
+    priceDisplay: '$980,000',
+    estimatedMonthly: 4720,
+    address: '742 Tech Gateway Drive',
+    city: 'Austin',
+    state: 'TX',
+    locationTag: 'Silicon Hills, Austin',
+    bedrooms: 3,
+    bathrooms: 2.5,
+    sqft: 2100,
+    sqftDisplay: '2,100 sq ft',
+    image: 'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=1200&q=80',
+    images: [
+      'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1600573472591-ee6b68d14c68?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80'
+    ],
+    matchScore: 91,
+    featured: false,
+    propertyType: 'Residential',
+    amenities: ['EV Charger Ready', 'Rooftop Lounge', 'Organic Community Garden', 'High-speed Fiber', 'Fitness Center Access'],
+    description: 'Chic 3-bedroom modern eco-townhome located right in Austin tech corridor. Features sleek minimalist interiors, rooftop lounge with downtown skyline views, and energy-star appliances.',
+    floorPlanAvailable: true,
+    agent: {
+      id: 'agent-1',
+      name: 'Sarah Jenkins',
+      title: 'Senior Luxury Director',
+      rating: 4.9,
+      reviewsCount: 128,
+      phone: '(305) 892-4410',
+      email: 'sarah.j@estateintel.com',
+      avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80'
+    },
+    lat: 30.2672,
+    lng: -97.7431,
+    nearbyLandmarks: {
+      schools: [{ name: 'Austin International Academy', distance: '0.8 miles' }],
+      parks: [{ name: 'Zilker Park', distance: '1.2 miles' }],
+      transit: [{ name: 'Downtown MetroRail Station', distance: '0.9 miles' }]
+    }
+  },
+  {
+    id: 'prop-4',
+    title: 'The Horizon Tech Park Villa (3BHK)',
+    price: 800000,
+    priceDisplay: '₹80 Lakhs / $800,000',
+    estimatedMonthly: 3850,
+    address: '102 Outer Ring Road',
+    city: 'Bangalore',
+    state: 'KA',
+    locationTag: 'Near Tech Park, Whitefield',
+    bedrooms: 3,
+    bathrooms: 3,
+    sqft: 1950,
+    sqftDisplay: '1,950 sq ft',
+    image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80',
+    images: [
+      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1200&q=80'
+    ],
+    matchScore: 97,
+    featured: true,
+    propertyType: 'Residential',
+    amenities: ['Clubhouse & Gym', 'Organic Kitchen Garden', 'Tennis Court', '24/7 Power Backup', 'Children Play Zone'],
+    description: 'Spacious 3BHK premium apartment under 80 Lakhs located within 5 minutes drive from major Tech Parks. Features 3 balconies, high-end woodwork, and serene green surroundings.',
+    floorPlanAvailable: true,
+    agent: {
+      id: 'agent-3',
+      name: 'Rajesh Sharma',
+      title: 'Regional Tech Park Specialist',
+      rating: 4.88,
+      reviewsCount: 95,
+      phone: '+91 98450 12345',
+      email: 'rajesh.s@estateintel.com',
+      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80'
+    },
+    lat: 12.9716,
+    lng: 77.5946,
+    nearbyLandmarks: {
+      schools: [{ name: 'Greenwood High', distance: '1.0 miles' }],
+      parks: [{ name: 'Tech Park Eco-Park', distance: '0.2 miles' }],
+      transit: [{ name: 'Metro Phase 2 Station', distance: '0.4 miles' }]
+    }
+  },
+  {
+    id: 'prop-5',
+    title: 'Manhattan Skyline Glass Loft',
+    price: 3200000,
+    priceDisplay: '$3,200,000',
+    estimatedMonthly: 15400,
+    address: '520 West 28th St',
+    city: 'New York',
+    state: 'NY',
+    locationTag: 'Chelsea, Manhattan',
+    bedrooms: 2,
+    bathrooms: 2.5,
+    sqft: 2200,
+    sqftDisplay: '2,200 sq ft',
+    image: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80',
+    images: [
+      'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1600566753086-30f13f0b5ef3?auto=format&fit=crop&w=1200&q=80'
+    ],
+    matchScore: 89,
+    featured: false,
+    propertyType: 'Residential',
+    amenities: ['High Line Views', 'Automated Parking', 'Indoor Lap Pool', 'IMAX Screening Room', 'Private Wine Storage'],
+    description: 'Architectural masterpiece designed by Zaha Hadid Architects. Features dramatic curvilinear glass walls, views of High Line Park, and ultra-luxurious custom European craftsmanship.',
+    floorPlanAvailable: true,
+    agent: {
+      id: 'agent-2',
+      name: 'Michael Chen',
+      title: 'Principal Broker',
+      rating: 4.95,
+      reviewsCount: 210,
+      phone: '(212) 555-0199',
+      email: 'm.chen@estateintel.com',
+      avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=200&q=80'
+    },
+    lat: 40.7512,
+    lng: -74.0022,
+    nearbyLandmarks: {
+      schools: [{ name: 'Avenues The World School', distance: '0.2 miles' }],
+      parks: [{ name: 'The High Line', distance: '0.1 miles' }],
+      transit: [{ name: '34th St Hudson Yards Subway', distance: '0.4 miles' }]
+    }
+  },
+  {
+    id: 'prop-6',
+    title: 'San Francisco Pacific Heights Manor',
+    price: 4900000,
+    priceDisplay: '$4,900,000',
+    estimatedMonthly: 23600,
+    address: '2640 Jackson Street',
+    city: 'San Francisco',
+    state: 'CA',
+    locationTag: 'Pacific Heights, SF',
+    bedrooms: 5,
+    bathrooms: 5.5,
+    sqft: 5100,
+    sqftDisplay: '5,100 sq ft',
+    image: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1200&q=80',
+    images: [
+      'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=80'
+    ],
+    matchScore: 86,
+    featured: false,
+    propertyType: 'Residential',
+    amenities: ['Golden Gate Views', 'Chef Kitchen', 'Elevator', 'Wine Tasting Cellar', 'Landscaped Terrace Garden'],
+    description: 'Grand Victorian mansion completely updated with contemporary architectural flair. Sweeping panoramic Golden Gate Bridge and San Francisco Bay views from top three floors.',
+    floorPlanAvailable: true,
+    agent: {
+      id: 'agent-1',
+      name: 'Sarah Jenkins',
+      title: 'Senior Luxury Director',
+      rating: 4.9,
+      reviewsCount: 128,
+      phone: '(415) 890-3321',
+      email: 'sarah.j@estateintel.com',
+      avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80'
+    },
+    lat: 37.7925,
+    lng: -122.4363,
+    nearbyLandmarks: {
+      schools: [{ name: 'Town School for Boys', distance: '0.3 miles' }],
+      parks: [{ name: 'Alta Plaza Park', distance: '0.2 miles' }],
+      transit: [{ name: 'Muni Bus Line 24', distance: '0.1 miles' }]
+    }
+  },
+  {
+    id: 'prop-7',
+    title: 'Silicon Valley Commercial Innovation Campus',
+    price: 12500000,
+    priceDisplay: '$12,500,000',
+    estimatedMonthly: 60100,
+    address: '800 Innovation Way',
+    city: 'Mountain View',
+    state: 'CA',
+    locationTag: 'North Bayshore, Mountain View',
+    bedrooms: 0,
+    bathrooms: 12,
+    sqft: 28000,
+    sqftDisplay: '28,000 sq ft',
+    image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+    images: [
+      'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80'
+    ],
+    matchScore: 82,
+    featured: false,
+    propertyType: 'Commercial',
+    amenities: ['LEED Platinum Certified', 'Rooftop Solar', 'Server Rooms', 'Auditorium', 'Cafeteria', 'EV Fleet Charging'],
+    description: 'Premier Class-A commercial headquarters facility in Silicon Valley. Triple-net lease potential with state-of-the-art HVAC filtration, fiber redundancy, and modular collaborative workspace layouts.',
+    floorPlanAvailable: true,
+    agent: {
+      id: 'agent-2',
+      name: 'Michael Chen',
+      title: 'Principal Broker',
+      rating: 4.95,
+      reviewsCount: 210,
+      phone: '(650) 412-9830',
+      email: 'm.chen@estateintel.com',
+      avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=200&q=80'
+    },
+    lat: 37.4143,
+    lng: -122.0773,
+    nearbyLandmarks: {
+      schools: [],
+      parks: [{ name: 'Shoreline Park & Lake', distance: '0.5 miles' }],
+      transit: [{ name: 'VTA Light Rail', distance: '0.8 miles' }]
+    }
+  }
+];
+
+export const PROPERTY_AMENITIES_LIST = [
+  'Organic Sky Garden',
+  'Infinity Pool Access',
+  'Smart Home System',
+  'Solar Power + Powerwall',
+  'Tesla Supercharger',
+  'Private Elevator',
+  'Floor-to-Ceiling Glass',
+  'Acoustic Studio/Office',
+  'EV Charger Ready',
+  'High-speed Fiber',
+  'Wine Cellar',
+  'Clubhouse & Gym',
+  '24/7 Power Backup',
+  'Landscaped Terrace Garden'
+];
