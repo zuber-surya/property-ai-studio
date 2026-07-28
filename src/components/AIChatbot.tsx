@@ -1,14 +1,15 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChatMessage } from '../types';
-import { Sparkles, X, Send, Bot, User, Building2, ChevronRight, RefreshCw } from 'lucide-react';
+import { Sparkles, X, Send, Bot, User, RefreshCw, MessageSquare } from 'lucide-react';
 
 interface AIChatbotProps {
   isOpen: boolean;
   onClose: () => void;
+  onOpen?: () => void;
   onSelectPropertyFromChat?: (propertyId: string) => void;
 }
 
-export const AIChatbot: React.FC<AIChatbotProps> = ({ isOpen, onClose }) => {
+export const AIChatbot: React.FC<AIChatbotProps> = ({ isOpen, onClose, onOpen }) => {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'msg-1',
@@ -79,7 +80,33 @@ export const AIChatbot: React.FC<AIChatbotProps> = ({ isOpen, onClose }) => {
     }
   };
 
-  if (!isOpen) return null;
+  if (!isOpen) {
+    return (
+      <button
+        onClick={onOpen || onClose}
+        className="fixed bottom-6 right-6 z-50 group bg-stone-900 hover:bg-stone-800 text-white p-3.5 sm:px-5 sm:py-3 rounded-full shadow-2xl border border-stone-700/80 flex items-center gap-3 transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer"
+        title="Open AI Chat Assistant"
+        id="floating-ai-assistant-btn"
+      >
+        <div className="relative flex items-center justify-center">
+          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-400 via-indigo-500 to-blue-600 flex items-center justify-center text-white shadow-md">
+            <Sparkles className="w-4 h-4 animate-pulse" />
+          </div>
+          <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-500 border-2 border-stone-900 rounded-full animate-ping" />
+          <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-500 border-2 border-stone-900 rounded-full" />
+        </div>
+        <div className="hidden sm:flex flex-col text-left">
+          <span className="text-xs font-black tracking-tight leading-none text-white">
+            Ask AI Assistant
+          </span>
+          <span className="text-[10px] text-amber-400 font-bold mt-0.5">
+            Gemini Property Engine
+          </span>
+        </div>
+        <MessageSquare className="w-4 h-4 text-stone-400 group-hover:text-white transition-colors ml-0.5" />
+      </button>
+    );
+  }
 
   return (
     <div className="fixed bottom-6 right-6 w-96 max-w-[calc(100vw-2rem)] h-[540px] bg-white rounded-3xl shadow-2xl border border-stone-200 z-50 flex flex-col overflow-hidden animate-in slide-in-from-bottom-5 duration-300">

@@ -14,12 +14,19 @@ import { ScheduleVisitModal } from './components/ScheduleVisitModal';
 import { AILoanAnalysisModal } from './components/AILoanAnalysisModal';
 import { Footer } from './components/Footer';
 
-// Admin Components matching attached HTMLs
+// Admin Components matching attached HTMLs & screenshots
 import { AdminDashboard } from './components/AdminDashboard';
 import { AdminPropertiesView } from './components/AdminPropertiesView';
 import { AdminPropertyEditor } from './components/AdminPropertyEditor';
 import { AdminLeadDetailView } from './components/AdminLeadDetailView';
 import { AdminAIConfigView } from './components/AdminAIConfigView';
+import { AdminSidebar, AdminTab } from './components/AdminSidebar';
+import { AdminAgentsView } from './components/AdminAgentsView';
+import { AdminUsersView } from './components/AdminUsersView';
+import { AdminCMSView } from './components/AdminCMSView';
+import { AdminReportsView } from './components/AdminReportsView';
+import { AdminNotificationRulesView } from './components/AdminNotificationRulesView';
+import { ClientsView } from './components/ClientsView';
 
 // Customer Dashboard matching attached HTML #1
 import { CustomerDashboardView } from './components/CustomerDashboardView';
@@ -52,13 +59,11 @@ export function App() {
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
 
   // Active Admin Tab
-  const [activeAdminTab, setActiveAdminTab] = useState<
-    'admin-dashboard' | 'admin-properties' | 'admin-editor' | 'admin-leads' | 'admin-aiconfig'
-  >('admin-dashboard');
+  const [activeAdminTab, setActiveAdminTab] = useState<AdminTab | 'admin-editor'>('admin-dashboard');
 
   // Active Customer Tab
   const [activeCustomerTab, setActiveCustomerTab] = useState<
-    'customer-dashboard' | 'properties' | 'saved' | 'inquiries'
+    'customer-dashboard' | 'properties' | 'saved' | 'requirements' | 'history' | 'notifications'
   >('customer-dashboard');
 
   // Selected property for editing (Admin) or viewing (Customer)
@@ -317,47 +322,72 @@ export function App() {
         
         {isAdmin ? (
           /* ====================================
-             ADMIN PAGES ONLY (WHEN ADMIN LOGGED IN)
+             ADMIN PAGES ONLY WITH MENU SIDEBAR
              ==================================== */
-          <>
-            {activeAdminTab === 'admin-dashboard' && (
-              <AdminDashboard
-                onNavigateToProperties={() => setActiveAdminTab('admin-properties')}
-                onNavigateToLeads={() => setActiveAdminTab('admin-leads')}
-                onNavigateToAIConfig={() => setActiveAdminTab('admin-aiconfig')}
-                onSelectLeadDetail={() => setActiveAdminTab('admin-leads')}
-              />
-            )}
+          <div className="flex flex-col md:flex-row min-h-[calc(100vh-65px)] bg-slate-50/50">
+            {/* Sidebar with the 9 Menu Options matching screenshot */}
+            <AdminSidebar
+              activeTab={activeAdminTab as AdminTab}
+              onSelectTab={(tab) => setActiveAdminTab(tab)}
+            />
 
-            {activeAdminTab === 'admin-properties' && (
-              <AdminPropertiesView
-                properties={properties}
-                onOpenEditor={(prop) => {
-                  setEditingProperty(prop);
-                  setActiveAdminTab('admin-editor');
-                }}
-                onDeleteProperty={handleDeleteProperty}
-              />
-            )}
+            {/* Content Area */}
+            <div className="flex-grow p-4 sm:p-6 lg:p-8 max-w-7xl">
+              {activeAdminTab === 'admin-dashboard' && (
+                <AdminDashboard
+                  onNavigateToProperties={() => setActiveAdminTab('admin-properties')}
+                  onNavigateToLeads={() => setActiveAdminTab('admin-leads')}
+                  onNavigateToAIConfig={() => setActiveAdminTab('admin-aiconfig')}
+                  onSelectLeadDetail={() => setActiveAdminTab('admin-leads')}
+                />
+              )}
 
-            {activeAdminTab === 'admin-editor' && (
-              <AdminPropertyEditor
-                property={editingProperty}
-                onBack={() => setActiveAdminTab('admin-properties')}
-                onSaveProperty={handleSaveProperty}
-              />
-            )}
+              {activeAdminTab === 'admin-properties' && (
+                <AdminPropertiesView
+                  properties={properties}
+                  onOpenEditor={(prop) => {
+                    setEditingProperty(prop);
+                    setActiveAdminTab('admin-editor');
+                  }}
+                  onDeleteProperty={handleDeleteProperty}
+                />
+              )}
 
-            {activeAdminTab === 'admin-leads' && (
-              <AdminLeadDetailView
-                onBack={() => setActiveAdminTab('admin-dashboard')}
-              />
-            )}
+              {activeAdminTab === 'admin-editor' && (
+                <AdminPropertyEditor
+                  property={editingProperty}
+                  onBack={() => setActiveAdminTab('admin-properties')}
+                  onSaveProperty={handleSaveProperty}
+                />
+              )}
 
-            {activeAdminTab === 'admin-aiconfig' && (
-              <AdminAIConfigView />
-            )}
-          </>
+              {activeAdminTab === 'admin-leads' && (
+                <ClientsView
+                  leads={leads}
+                  onOpenAddLead={() => setIsAddLeadOpen(true)}
+                  onUpdateLeadStatus={(id, newStatus) =>
+                    setLeads((prev) =>
+                      prev.map((l) => (l.id === id ? { ...l, status: newStatus } : l))
+                    )
+                  }
+                />
+              )}
+
+              {activeAdminTab === 'admin-agents' && <AdminAgentsView />}
+
+              {activeAdminTab === 'admin-users' && <AdminUsersView />}
+
+              {activeAdminTab === 'admin-aiconfig' && <AdminAIConfigView />}
+
+              {activeAdminTab === 'admin-cms' && <AdminCMSView />}
+
+              {activeAdminTab === 'admin-reports' && <AdminReportsView />}
+
+              {activeAdminTab === 'admin-notifications' && (
+                <AdminNotificationRulesView />
+              )}
+            </div>
+          </div>
         ) : (
           /* ========================================
              CUSTOMER PAGES ONLY (WHEN CUSTOMER LOGGED IN)
@@ -378,58 +408,7 @@ export function App() {
                 similarProperties={properties.filter((p) => p.id !== selectedProperty.id)}
                 onSelectProperty={(p) => setSelectedProperty(p)}
               />
-            ) : activeCustomerTab === 'customer-dashboard' ? (
-              /* Customer Account Dashboard */
-              <CustomerDashboardView
-                savedProperties={savedPropertiesList}
-                onSelectProperty={(p) => setSelectedProperty(p)}
-                onNavigateToCatalog={() => setActiveCustomerTab('properties')}
-                onOpenNewInquiry={() => setIsAIChatOpen(true)}
-              />
-            ) : activeCustomerTab === 'saved' ? (
-              /* Saved Wishlist Properties View */
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h2 className="text-2xl font-black text-stone-900">Your Saved Wishlist</h2>
-                    <p className="text-xs text-stone-500">
-                      {savedPropertiesList.length} properties saved for comparison & tour scheduling.
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => setActiveCustomerTab('properties')}
-                    className="px-4 py-2 bg-stone-900 text-white font-bold text-xs rounded-xl"
-                  >
-                    Find More Properties
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {savedPropertiesList.map((p) => (
-                    <div
-                      key={p.id}
-                      onClick={() => setSelectedProperty(p)}
-                      className="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-xs cursor-pointer group hover:border-stone-400 transition-all"
-                    >
-                      <div className="aspect-[4/3] overflow-hidden relative">
-                        <img
-                          src={p.image}
-                          alt={p.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
-                        <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-xs px-3 py-1 rounded-full text-xs font-black text-stone-900">
-                          {p.priceDisplay}
-                        </div>
-                      </div>
-                      <div className="p-4 space-y-1">
-                        <h4 className="font-bold text-sm text-stone-900">{p.title}</h4>
-                        <p className="text-xs text-stone-500">{p.locationTag}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : (
+            ) : activeCustomerTab === 'properties' ? (
               /* Customer Natural Language Property Catalog & Search */
               <div>
                 {/* Hero AI Search Header */}
@@ -480,6 +459,26 @@ export function App() {
                   </div>
                 </div>
               </div>
+            ) : (
+              /* Customer Dashboard & Portal with Menu Sidebar matching screenshot */
+              <CustomerDashboardView
+                savedProperties={savedPropertiesList}
+                onSelectProperty={(p) => setSelectedProperty(p)}
+                onNavigateToCatalog={() => setActiveCustomerTab('properties')}
+                onOpenNewInquiry={() => setIsAIChatOpen(true)}
+                initialTab={
+                  activeCustomerTab === 'saved'
+                    ? 'saved'
+                    : activeCustomerTab === 'requirements'
+                    ? 'requirements'
+                    : activeCustomerTab === 'history'
+                    ? 'history'
+                    : activeCustomerTab === 'notifications'
+                    ? 'notifications'
+                    : 'dashboard'
+                }
+                onRemoveFavorite={toggleFavorite}
+              />
             )}
           </>
         )}
@@ -490,6 +489,7 @@ export function App() {
       <AIChatbot
         isOpen={isAIChatOpen}
         onClose={() => setIsAIChatOpen(false)}
+        onOpen={() => setIsAIChatOpen(true)}
       />
 
       {/* Add Lead Modal */}

@@ -21,10 +21,32 @@ import {
 
 interface HeaderProps {
   currentUser: User | null;
-  activeAdminTab: 'admin-dashboard' | 'admin-properties' | 'admin-editor' | 'admin-leads' | 'admin-aiconfig';
-  setActiveAdminTab: (tab: 'admin-dashboard' | 'admin-properties' | 'admin-editor' | 'admin-leads' | 'admin-aiconfig') => void;
-  activeCustomerTab: 'customer-dashboard' | 'properties' | 'saved' | 'inquiries';
-  setActiveCustomerTab: (tab: 'customer-dashboard' | 'properties' | 'saved' | 'inquiries') => void;
+  activeAdminTab:
+    | 'admin-dashboard'
+    | 'admin-properties'
+    | 'admin-editor'
+    | 'admin-leads'
+    | 'admin-agents'
+    | 'admin-users'
+    | 'admin-aiconfig'
+    | 'admin-cms'
+    | 'admin-reports'
+    | 'admin-notifications';
+  setActiveAdminTab: (
+    tab:
+      | 'admin-dashboard'
+      | 'admin-properties'
+      | 'admin-editor'
+      | 'admin-leads'
+      | 'admin-agents'
+      | 'admin-users'
+      | 'admin-aiconfig'
+      | 'admin-cms'
+      | 'admin-reports'
+      | 'admin-notifications'
+  ) => void;
+  activeCustomerTab: 'customer-dashboard' | 'properties' | 'saved' | 'requirements' | 'history' | 'notifications';
+  setActiveCustomerTab: (tab: 'customer-dashboard' | 'properties' | 'saved' | 'requirements' | 'history' | 'notifications') => void;
   onOpenLoginModal: () => void;
   onLogout: () => void;
   onOpenAddLead: () => void;
@@ -162,38 +184,62 @@ export const Header: React.FC<HeaderProps> = ({
               <>
                 <button
                   onClick={() => setActiveCustomerTab('customer-dashboard')}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-all ${
+                  className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all ${
                     activeCustomerTab === 'customer-dashboard'
                       ? 'bg-stone-900 text-white shadow-xs'
                       : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100'
                   }`}
                 >
                   <LayoutDashboard className="w-4 h-4" />
-                  My Portal
+                  Dashboard
                 </button>
 
                 <button
                   onClick={() => setActiveCustomerTab('properties')}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-all ${
+                  className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all ${
                     activeCustomerTab === 'properties'
                       ? 'bg-stone-900 text-white shadow-xs'
                       : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100'
                   }`}
                 >
                   <Search className="w-4 h-4" />
-                  Explore Properties
+                  Explore
                 </button>
 
                 <button
                   onClick={() => setActiveCustomerTab('saved')}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-all ${
+                  className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all ${
                     activeCustomerTab === 'saved'
                       ? 'bg-stone-900 text-white shadow-xs'
                       : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100'
                   }`}
                 >
                   <Heart className="w-4 h-4 text-rose-500" />
-                  Wishlist ({favoritesCount})
+                  Saved ({favoritesCount})
+                </button>
+
+                <button
+                  onClick={() => setActiveCustomerTab('requirements')}
+                  className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all ${
+                    activeCustomerTab === 'requirements'
+                      ? 'bg-stone-900 text-white shadow-xs'
+                      : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100'
+                  }`}
+                >
+                  <Sliders className="w-4 h-4 text-indigo-500" />
+                  Requirement Profile
+                </button>
+
+                <button
+                  onClick={() => setActiveCustomerTab('history')}
+                  className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all ${
+                    activeCustomerTab === 'history'
+                      ? 'bg-stone-900 text-white shadow-xs'
+                      : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100'
+                  }`}
+                >
+                  <Briefcase className="w-4 h-4" />
+                  Inquiry History
                 </button>
               </>
             )}
