@@ -131,3 +131,16 @@ export interface AILoanAnalysis {
   keyInsights: string[];
   recommendations: string[];
 }
+
+export interface AppNotification {
+  id: string;
+  title: string;
+  message: string;
+  timestamp: string;
+  read: boolean;
+  type: 'lead' | 'property' | 'tour' | 'price' | 'ai' | 'system';
+  priority?: 'high' | 'medium' | 'low';
+  targetTab?: string;
+  propertyId?: string;
+}
+

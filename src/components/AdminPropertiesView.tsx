@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Property, PropertyStatus } from '../types';
+import { TableSkeleton } from './SkeletonLoader';
 import {
   Search,
   Upload,
@@ -12,23 +13,35 @@ import {
   ChevronLeft,
   ChevronRight,
   Filter,
-  Check
+  Check,
+  RefreshCw
 } from 'lucide-react';
 
 interface AdminPropertiesViewProps {
   properties: Property[];
   onOpenEditor: (property: Property | null) => void;
   onDeleteProperty?: (id: string) => void;
+  isLoading?: boolean;
 }
 
 export const AdminPropertiesView: React.FC<AdminPropertiesViewProps> = ({
   properties,
   onOpenEditor,
   onDeleteProperty,
+  isLoading: initialIsLoading = false,
 }) => {
   const [activeStatusTab, setActiveStatusTab] = useState<string>('All');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [loading, setLoading] = useState(initialIsLoading);
+
+  const handleRefresh = () => {
+    setLoading(true);
+    setTimeout(() => {
+      setLoading(false);
+    }, 600);
+  };
+
 
   // Filtered properties
   const filtered = properties.filter((p) => {
@@ -73,13 +86,22 @@ export const AdminPropertiesView: React.FC<AdminPropertiesViewProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-3 w-full md:w-auto">
+        <div className="flex items-center gap-2 w-full md:w-auto">
+          <button
+            onClick={handleRefresh}
+            className="p-2.5 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs rounded-xl border border-stone-200 flex items-center gap-1.5 transition-colors cursor-pointer"
+            title="Refresh Inventory Data"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-blue-600' : ''}`} />
+            <span className="hidden sm:inline">Refresh</span>
+          </button>
+
           <button
             onClick={() => alert('Bulk CSV Upload initiated. Select file from device.')}
             className="flex items-center justify-center gap-2 px-4 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs rounded-xl border border-stone-200 transition-colors w-1/2 md:w-auto"
           >
             <Upload className="w-4 h-4 text-stone-600" />
-            <span>Bulk Upload</span>
+            <span className="hidden lg:inline">Bulk Upload</span>
           </button>
 
           <button
@@ -91,6 +113,12 @@ export const AdminPropertiesView: React.FC<AdminPropertiesViewProps> = ({
           </button>
         </div>
       </div>
+
+      {loading ? (
+        <TableSkeleton rows={5} />
+      ) : (
+        <>
+
 
       {/* Toolbar & Filter Tabs */}
       <div className="bg-white rounded-2xl border border-stone-200 p-4 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -282,7 +310,10 @@ export const AdminPropertiesView: React.FC<AdminPropertiesViewProps> = ({
           </div>
         </div>
       </div>
+        </>
+      )}
 
     </div>
   );
 };
+

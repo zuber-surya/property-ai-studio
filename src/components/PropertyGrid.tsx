@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Property, FilterState } from '../types';
 import { PropertyCard } from './PropertyCard';
 import { EmptySearchState } from './EmptySearchState';
+import { PropertyGridSkeleton } from './SkeletonLoader';
 import { LayoutGrid, List, Map, Sparkles, FilterX } from 'lucide-react';
 
 interface PropertyGridProps {
@@ -16,6 +17,7 @@ interface PropertyGridProps {
   onOpenAIChat: () => void;
   aiSearchQuery?: string;
   aiExtractedIntent?: string;
+  isLoading?: boolean;
 }
 
 export const PropertyGrid: React.FC<PropertyGridProps> = ({
@@ -30,11 +32,13 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
   onOpenAIChat,
   aiSearchQuery,
   aiExtractedIntent,
+  isLoading = false,
 }) => {
   const [viewMode, setViewMode] = useState<'grid' | 'list' | 'map'>('grid');
 
   return (
     <div className="space-y-4">
+
       
       {/* Active AI Search Banner (if AI Query active) */}
       {aiSearchQuery && (
@@ -151,14 +155,17 @@ export const PropertyGrid: React.FC<PropertyGridProps> = ({
 
       </div>
 
-      {/* Grid Content / Zero Results State */}
-      {properties.length === 0 ? (
+      {/* Grid Content / Loading Skeleton / Zero Results State */}
+      {isLoading ? (
+        <PropertyGridSkeleton count={6} />
+      ) : properties.length === 0 ? (
         <EmptySearchState
           onResetFilters={onResetFilters}
           onOpenAIChat={onOpenAIChat}
           onQuickLocationSelect={(loc) => onFilterChange({ location: loc })}
         />
       ) : viewMode === 'map' ? (
+
         <div className="bg-stone-100 rounded-3xl border border-stone-200 p-8 text-center min-h-[400px] flex flex-col items-center justify-center">
           <Map className="w-12 h-12 text-stone-400 mb-3" />
           <h4 className="text-lg font-bold text-stone-900">Interactive Location Map View</h4>

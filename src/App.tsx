@@ -1,7 +1,49 @@
 import React, { useState, useMemo } from 'react';
-import { Property, FilterState, Lead, CRMTask, User } from './types';
+import { Property, FilterState, Lead, CRMTask, User, AppNotification } from './types';
 import { PROPERTIES_DATA } from './data/properties';
 import { INITIAL_LEADS, INITIAL_TASKS } from './data/leads';
+
+const INITIAL_NOTIFICATIONS: AppNotification[] = [
+  {
+    id: 'notif-1',
+    title: 'High-Value VIP Lead Assigned',
+    message: 'Michael Vance ($8.5M Budget) requested an urgent site visit for Lumina Sky Penthouse.',
+    timestamp: '2 mins ago',
+    read: false,
+    type: 'lead',
+    priority: 'high',
+    targetTab: 'admin-leads',
+  },
+  {
+    id: 'notif-2',
+    title: 'Gemini AI Qualification Match',
+    message: 'Gemini AI auto-qualified buyer intent as "Immediate Buyer" for Coastal Haven Villa.',
+    timestamp: '15 mins ago',
+    read: false,
+    type: 'ai',
+    priority: 'high',
+    targetTab: 'admin-aiconfig',
+  },
+  {
+    id: 'notif-3',
+    title: 'Price Reduction Alert',
+    message: 'Silicon Valley Modern Estate price reduced by $250,000 (3.2%). Sent push to 18 saved buyers.',
+    timestamp: '1 hour ago',
+    read: true,
+    type: 'price',
+    propertyId: 'prop-2',
+  },
+  {
+    id: 'notif-4',
+    title: 'Tour Visit Confirmed',
+    message: 'Agent Sarah Jenkins confirmed tour visit for tomorrow at 2:00 PM PST.',
+    timestamp: '3 hours ago',
+    read: true,
+    type: 'tour',
+    propertyId: 'prop-1',
+  },
+];
+
 
 import { Header } from './components/Header';
 import { HeroSearch } from './components/HeroSearch';
@@ -75,6 +117,34 @@ export function App() {
   const [favorites, setFavorites] = useState<string[]>(['prop-1', 'prop-2']);
   const [leads, setLeads] = useState<Lead[]>(INITIAL_LEADS);
   const [tasks, setTasks] = useState<CRMTask[]>(INITIAL_TASKS);
+  const [notifications, setNotifications] = useState<AppNotification[]>(INITIAL_NOTIFICATIONS);
+
+  const handleMarkNotificationAsRead = (id: string) => {
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, read: true } : n))
+    );
+  };
+
+  const handleMarkAllNotificationsAsRead = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+  };
+
+  const handleClearAllNotifications = () => {
+    setNotifications([]);
+  };
+
+  const handleAddNotification = (
+    newNotif: Omit<AppNotification, 'id' | 'timestamp' | 'read'>
+  ) => {
+    const created: AppNotification = {
+      ...newNotif,
+      id: `notif-${Date.now()}`,
+      timestamp: 'Just now',
+      read: false,
+    };
+    setNotifications((prev) => [created, ...prev]);
+  };
+
 
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS);
 
@@ -315,7 +385,20 @@ export function App() {
           setActiveCustomerTab('properties');
           setSelectedProperty(null);
         }}
+        notifications={notifications}
+        onMarkNotificationAsRead={handleMarkNotificationAsRead}
+        onMarkAllNotificationsAsRead={handleMarkAllNotificationsAsRead}
+        onClearAllNotifications={handleClearAllNotifications}
+        onAddNotification={handleAddNotification}
+        onSelectPropertyId={(propertyId) => {
+          const prop = properties.find((p) => p.id === propertyId);
+          if (prop) {
+            setSelectedProperty(prop);
+            setActiveCustomerTab('properties');
+          }
+        }}
       />
+
 
       {/* Main Container - STRICT ROLE ISOLATION */}
       <main className="flex-grow">

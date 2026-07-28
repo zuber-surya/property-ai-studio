@@ -1,20 +1,32 @@
 import React, { useState } from 'react';
 import { Lead } from '../types';
-import { Users, UserPlus, Sparkles, Phone, Mail, Search, ChevronRight, Filter } from 'lucide-react';
+import { TableSkeleton } from './SkeletonLoader';
+import { Users, UserPlus, Sparkles, Phone, Mail, Search, ChevronRight, Filter, RefreshCw } from 'lucide-react';
 
 interface ClientsViewProps {
   leads: Lead[];
   onOpenAddLead: () => void;
   onUpdateLeadStatus: (id: string, newStatus: Lead['status']) => void;
+  isLoading?: boolean;
 }
 
 export const ClientsView: React.FC<ClientsViewProps> = ({
   leads,
   onOpenAddLead,
   onUpdateLeadStatus,
+  isLoading: initialIsLoading = false,
 }) => {
   const [search, setSearch] = useState('');
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<string>('All');
+  const [loading, setLoading] = useState(initialIsLoading);
+
+  const handleRefresh = () => {
+    setLoading(true);
+    setTimeout(() => {
+      setLoading(false);
+    }, 600);
+  };
+
 
   const filteredLeads = leads.filter((lead) => {
     const matchesSearch =
@@ -48,14 +60,31 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
           </p>
         </div>
 
-        <button
-          onClick={onOpenAddLead}
-          className="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-rose-500 hover:opacity-95 text-white font-bold text-xs px-5 py-3 rounded-xl shadow-md transition-all shrink-0"
-        >
-          <UserPlus className="w-4 h-4" />
-          <span>Add New Lead</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleRefresh}
+            className="p-3 bg-stone-800 hover:bg-stone-700 text-stone-200 rounded-xl text-xs font-bold border border-stone-700 flex items-center gap-1.5 transition-colors cursor-pointer"
+            title="Refresh Leads Data"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-amber-400' : ''}`} />
+            <span className="hidden sm:inline">Refresh Leads</span>
+          </button>
+
+          <button
+            onClick={onOpenAddLead}
+            className="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-rose-500 hover:opacity-95 text-white font-bold text-xs px-5 py-3 rounded-xl shadow-md transition-all shrink-0"
+          >
+            <UserPlus className="w-4 h-4" />
+            <span>Add New Lead</span>
+          </button>
+        </div>
       </div>
+
+      {loading ? (
+        <TableSkeleton rows={6} />
+      ) : (
+        <>
+
 
       {/* Pipeline Toolbar */}
       <div className="bg-white rounded-2xl border border-stone-200 p-4 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -193,7 +222,10 @@ export const ClientsView: React.FC<ClientsViewProps> = ({
           </div>
         ))}
       </div>
+        </>
+      )}
 
     </div>
   );
 };
+

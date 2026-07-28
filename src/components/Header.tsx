@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { User } from '../types';
+import { User, AppNotification } from '../types';
+import { NotificationsDropdown } from './NotificationsDropdown';
 import {
   Building2,
   Users,
@@ -55,6 +56,12 @@ interface HeaderProps {
   globalSearch: string;
   setGlobalSearch: (q: string) => void;
   onSearchSubmit: (e: React.FormEvent) => void;
+  notifications: AppNotification[];
+  onMarkNotificationAsRead: (id: string) => void;
+  onMarkAllNotificationsAsRead: () => void;
+  onClearAllNotifications: () => void;
+  onAddNotification: (n: Omit<AppNotification, 'id' | 'timestamp' | 'read'>) => void;
+  onSelectPropertyId?: (id: string) => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -71,8 +78,15 @@ export const Header: React.FC<HeaderProps> = ({
   globalSearch,
   setGlobalSearch,
   onSearchSubmit,
+  notifications,
+  onMarkNotificationAsRead,
+  onMarkAllNotificationsAsRead,
+  onClearAllNotifications,
+  onAddNotification,
+  onSelectPropertyId,
 }) => {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+
   const [showNotifications, setShowNotifications] = useState(false);
 
   const isAdmin = currentUser?.role === 'admin';
@@ -270,6 +284,21 @@ export const Header: React.FC<HeaderProps> = ({
               <Sparkles className="w-3.5 h-3.5 animate-pulse" />
               <span className="hidden sm:inline">AI Assistant</span>
             </button>
+
+            {/* Notifications Popover Dropdown */}
+            <NotificationsDropdown
+              notifications={notifications}
+              onMarkAsRead={onMarkNotificationAsRead}
+              onMarkAllAsRead={onMarkAllNotificationsAsRead}
+              onClearAll={onClearAllNotifications}
+              onAddNotification={onAddNotification}
+              onNavigateTab={(tab) => {
+                if (isAdmin) setActiveAdminTab(tab as any);
+                else setActiveCustomerTab(tab as any);
+              }}
+              onSelectPropertyId={onSelectPropertyId}
+            />
+
 
             {/* Add Lead CTA for Admin */}
             {isAdmin && (

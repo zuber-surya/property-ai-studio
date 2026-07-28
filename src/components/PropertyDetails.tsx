@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Property } from '../types';
+import { PropertyDetailsSkeleton } from './SkeletonLoader';
 import {
   Bed,
   Bath,
@@ -31,6 +32,7 @@ interface PropertyDetailsProps {
   onOpenLoanAnalysis: (property: Property, downPayment: number, interestRate: number, tenureYears: number) => void;
   similarProperties: Property[];
   onSelectProperty: (property: Property) => void;
+  isLoading?: boolean;
 }
 
 export const PropertyDetails: React.FC<PropertyDetailsProps> = ({
@@ -42,9 +44,15 @@ export const PropertyDetails: React.FC<PropertyDetailsProps> = ({
   onOpenLoanAnalysis,
   similarProperties,
   onSelectProperty,
+  isLoading = false,
 }) => {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [showFullDescription, setShowFullDescription] = useState(false);
+
+  if (isLoading) {
+    return <PropertyDetailsSkeleton />;
+  }
+
 
   // EMI Calculator State
   const [downPaymentPct, setDownPaymentPct] = useState(20);

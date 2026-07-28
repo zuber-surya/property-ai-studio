@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { DashboardStatsSkeleton, TableSkeleton } from './SkeletonLoader';
 import {
   Building2,
   Users,
@@ -14,7 +15,8 @@ import {
   BarChart2,
   Calendar,
   CheckCircle2,
-  ChevronRight
+  ChevronRight,
+  RefreshCw
 } from 'lucide-react';
 
 interface AdminDashboardProps {
@@ -22,6 +24,7 @@ interface AdminDashboardProps {
   onNavigateToLeads: () => void;
   onNavigateToAIConfig: () => void;
   onSelectLeadDetail: (leadId: string) => void;
+  isLoading?: boolean;
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
@@ -29,7 +32,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onNavigateToLeads,
   onNavigateToAIConfig,
   onSelectLeadDetail,
+  isLoading: initialIsLoading = false,
 }) => {
+  const [loading, setLoading] = useState(initialIsLoading);
+
+  const handleRefresh = () => {
+    setLoading(true);
+    setTimeout(() => {
+      setLoading(false);
+    }, 700);
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       
@@ -45,6 +58,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
         <div className="flex items-center gap-2">
           <button
+            onClick={handleRefresh}
+            className="p-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-bold border border-stone-200 flex items-center gap-1.5 transition-colors cursor-pointer"
+            title="Refresh Command Center Data"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-blue-600' : ''}`} />
+            <span className="hidden sm:inline">Refresh Data</span>
+          </button>
+
+          <button
             onClick={onNavigateToAIConfig}
             className="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-indigo-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-md hover:opacity-95 transition-all"
           >
@@ -53,6 +75,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </button>
         </div>
       </div>
+
+      {loading ? (
+        <div className="space-y-6">
+          <DashboardStatsSkeleton />
+          <TableSkeleton rows={4} />
+        </div>
+      ) : (
+        <>
+
 
       {/* KPI Cards Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -375,7 +406,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
 
       </div>
+        </>
+      )}
 
     </div>
   );
 };
+
