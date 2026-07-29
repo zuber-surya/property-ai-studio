@@ -1,11 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from typing import List
 
-from app.db.session import get_db
-from app.services.agent_service import AgentService
-from app.schemas.agent import AgentCreate, AgentUpdate, AgentInDBBase
+from app.api.deps import require_roles
 from app.container import container
+from app.db.session import get_db
+from app.models import User
+from app.schemas.agent import AgentCreate, AgentUpdate, AgentInDBBase
 
 router = APIRouter()
 
@@ -14,6 +14,7 @@ router = APIRouter()
 def create_agent(
     agent_in: AgentCreate,
     db: Session = Depends(get_db),
+    _admin: User = Depends(require_roles("admin")),
 ):
     service = container.agent_service(db)
     return service.create(agent_in)
@@ -46,6 +47,7 @@ def update_agent(
     agent_id: str,
     agent_in: AgentUpdate,
     db: Session = Depends(get_db),
+    _admin: User = Depends(require_roles("admin")),
 ):
     service = container.agent_service(db)
     obj = service.get(agent_id)
@@ -58,6 +60,7 @@ def update_agent(
 def delete_agent(
     agent_id: str,
     db: Session = Depends(get_db),
+    _admin: User = Depends(require_roles("admin")),
 ):
     service = container.agent_service(db)
     obj = service.get(agent_id)

@@ -1,4 +1,4 @@
-from typing import Callable, List
+from typing import Callable, List, Optional
 
 from fastapi import Depends
 from fastapi.security import OAuth2PasswordBearer
@@ -10,6 +10,9 @@ from app.exceptions import ForbiddenError, UnauthorizedError
 from app.models import User
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
+oauth2_scheme_optional = OAuth2PasswordBearer(
+    tokenUrl="/api/v1/auth/login", auto_error=False
+)
 
 
 def get_current_user(
@@ -42,6 +45,28 @@ def get_current_active_user(
     if not current_user.is_active:
         raise ForbiddenError("Inactive user")
     return current_user
+
+
+def get_optional_user(
+    token: Optional[str] = Depends(oauth2_scheme_optional),
+    db: Session = Depends(get_db),
+) -> Optional[User]:
+    if not token:
+        return None
+    try:
+        payload = decode_token(token)
+        user_id = payload.get("sub")
+        if user_id is None:
+            return None
+    except Exception:
+        return None
+
+    user = (
+        db.query(User)
+        .filter(User.id == user_id, User.deleted_at.is_(None), User.is_active.is_(True))
+        .first()
+    )
+    return user
 
 
 def require_roles(*roles: str) -> Callable:

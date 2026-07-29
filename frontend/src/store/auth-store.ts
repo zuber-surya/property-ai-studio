@@ -4,12 +4,14 @@ import { create } from "zustand";
 import {
   apiLogin,
   apiMe,
+  apiRefresh,
   apiRegister,
   type AuthUser,
 } from "@/src/lib/api";
 import {
   clearTokens,
   getAccessToken,
+  getRefreshToken,
   setTokens,
 } from "@/src/lib/auth-storage";
 
@@ -19,6 +21,7 @@ interface AuthState {
   hydrated: boolean;
   error: string | null;
   hydrate: () => Promise<void>;
+  refreshSession: () => Promise<string | null>;
   login: (email: string, password: string) => Promise<AuthUser>;
   register: (email: string, password: string) => Promise<void>;
   logout: () => void;
@@ -43,8 +46,37 @@ export const useAuthStore = create<AuthState>((set) => ({
       const user = await apiMe(token);
       set({ user, hydrated: true });
     } catch {
+      const refresh = getRefreshToken();
+      if (!refresh) {
+        clearTokens();
+        set({ user: null, hydrated: true });
+        return;
+      }
+      try {
+        const tokens = await apiRefresh(refresh);
+        setTokens(tokens.access_token, tokens.refresh_token);
+        const user = await apiMe(tokens.access_token);
+        set({ user, hydrated: true, error: null });
+      } catch {
+        clearTokens();
+        set({ user: null, hydrated: true });
+      }
+    }
+  },
+
+  refreshSession: async () => {
+    const refresh = getRefreshToken();
+    if (!refresh) return null;
+    try {
+      const tokens = await apiRefresh(refresh);
+      setTokens(tokens.access_token, tokens.refresh_token);
+      const user = await apiMe(tokens.access_token);
+      set({ user, hydrated: true, error: null });
+      return tokens.access_token;
+    } catch {
       clearTokens();
       set({ user: null, hydrated: true });
+      return null;
     }
   },
 

@@ -1,7 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import Link from "next/link";
+import { FormEvent, useEffect, useState } from "react";
 import { apiCreateLead } from "@/src/lib/api";
 import { getAccessToken } from "@/src/lib/auth-storage";
 import { useAuthStore } from "@/src/store/auth-store";
@@ -16,13 +15,13 @@ export function LeadCaptureForm({ propertyId }: { propertyId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
+  useEffect(() => {
+    if (user?.email) setEmail(user.email);
+  }, [user?.email]);
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     const token = getAccessToken();
-    if (!token) {
-      setError("Please sign in to submit an inquiry.");
-      return;
-    }
     setLoading(true);
     setError(null);
     try {
@@ -43,17 +42,6 @@ export function LeadCaptureForm({ propertyId }: { propertyId: string }) {
     } finally {
       setLoading(false);
     }
-  }
-
-  if (!user) {
-    return (
-      <p className="text-sm text-stone-600">
-        <Link href="/login" className="font-semibold underline">
-          Sign in
-        </Link>{" "}
-        to send an inquiry about this property.
-      </p>
-    );
   }
 
   if (success) {
