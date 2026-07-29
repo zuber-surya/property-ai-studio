@@ -1,0 +1,278 @@
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+
+export type UserRole = "admin" | "customer";
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  is_active: boolean;
+  role: UserRole;
+}
+
+export interface TokenResponse {
+  access_token: string;
+  refresh_token: string;
+  token_type: string;
+}
+
+export class ApiError extends Error {
+  code: string;
+  status: number;
+
+  constructor(status: number, detail: string, code = "error") {
+    super(detail);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+async function parseError(res: Response): Promise<ApiError> {
+  try {
+    const data = await res.json();
+    return new ApiError(
+      res.status,
+      data.detail || "Request failed",
+      data.code || "error"
+    );
+  } catch {
+    return new ApiError(res.status, "Request failed");
+  }
+}
+
+export async function apiLogin(
+  email: string,
+  password: string
+): Promise<TokenResponse> {
+  const body = new URLSearchParams();
+  body.set("username", email);
+  body.set("password", password);
+
+  const res = await fetch(`${API_BASE}/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body,
+  });
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
+
+export async function apiRegister(
+  email: string,
+  password: string
+): Promise<AuthUser> {
+  const res = await fetch(`${API_BASE}/auth/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
+
+export async function apiMe(accessToken: string): Promise<AuthUser> {
+  const res = await fetch(`${API_BASE}/auth/me`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
+
+export interface Property {
+  id: string;
+  title: string;
+  price: number;
+  price_display?: string | null;
+  estimated_monthly?: number | null;
+  address: string;
+  city: string;
+  state: string;
+  location_tag: string;
+  bedrooms: number;
+  bathrooms: number;
+  sqft: number;
+  sqft_display?: string | null;
+  image: string;
+  match_score?: number | null;
+  featured: boolean;
+  property_type: string;
+  description: string;
+  floor_plan_available: boolean;
+  lat?: number | null;
+  lng?: number | null;
+  agent_id?: string | null;
+  created_at: string;
+  updated_at?: string | null;
+  property_images?: { id: string; url: string; is_primary: boolean }[];
+  property_amenities?: { id: string; name: string }[];
+  nearby_landmarks?: {
+    id: string;
+    name: string;
+    distance: string;
+    category: string;
+  }[];
+}
+
+export interface PropertyCreateInput {
+  title: string;
+  price: number;
+  address: string;
+  city: string;
+  state: string;
+  location_tag: string;
+  bedrooms: number;
+  bathrooms: number;
+  sqft: number;
+  image: string;
+  property_type: string;
+  description: string;
+  featured?: boolean;
+  floor_plan_available?: boolean;
+  estimated_monthly?: number;
+  lat?: number;
+  lng?: number;
+}
+
+export interface PaginatedProperties {
+  items: Property[];
+  total: number;
+  skip: number;
+  limit: number;
+}
+
+function authHeaders(token?: string | null): HeadersInit {
+  const headers: HeadersInit = { "Content-Type": "application/json" };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
+export async function apiListProperties(
+  params: {
+    skip?: number;
+    limit?: number;
+    q?: string;
+    price_min?: number;
+    price_max?: number;
+    bedrooms?: number;
+    property_type?: string;
+    location?: string;
+    sort_by?: "newest" | "price-asc" | "price-desc";
+  } = {},
+  token?: string | null
+): Promise<PaginatedProperties> {
+  const qs = new URLSearchParams();
+  qs.set("skip", String(params.skip ?? 0));
+  qs.set("limit", String(params.limit ?? 20));
+  if (params.q) qs.set("q", params.q);
+  if (params.price_min != null) qs.set("price_min", String(params.price_min));
+  if (params.price_max != null) qs.set("price_max", String(params.price_max));
+  if (params.bedrooms != null) qs.set("bedrooms", String(params.bedrooms));
+  if (params.property_type) qs.set("property_type", params.property_type);
+  if (params.location) qs.set("location", params.location);
+  if (params.sort_by) qs.set("sort_by", params.sort_by);
+
+  const res = await fetch(`${API_BASE}/properties?${qs.toString()}`, {
+    headers: authHeaders(token),
+  });
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
+
+export async function apiGetProperty(
+  id: string,
+  token?: string | null
+): Promise<Property> {
+  const res = await fetch(`${API_BASE}/properties/${id}`, {
+    headers: authHeaders(token),
+  });
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
+
+export async function apiCreateProperty(
+  data: PropertyCreateInput,
+  token: string
+): Promise<Property> {
+  const res = await fetch(`${API_BASE}/properties`, {
+    method: "POST",
+    headers: authHeaders(token),
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
+
+export async function apiUpdateProperty(
+  id: string,
+  data: Partial<PropertyCreateInput>,
+  token: string
+): Promise<Property> {
+  const res = await fetch(`${API_BASE}/properties/${id}`, {
+    method: "PUT",
+    headers: authHeaders(token),
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
+
+export async function apiDeleteProperty(
+  id: string,
+  token: string
+): Promise<Property> {
+  const res = await fetch(`${API_BASE}/properties/${id}`, {
+    method: "DELETE",
+    headers: authHeaders(token),
+  });
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
+
+export async function apiListFavorites(token: string): Promise<Property[]> {
+  const res = await fetch(`${API_BASE}/favorites`, {
+    headers: authHeaders(token),
+  });
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
+
+export async function apiAddFavorite(
+  propertyId: string,
+  token: string
+): Promise<void> {
+  const res = await fetch(`${API_BASE}/favorites`, {
+    method: "POST",
+    headers: authHeaders(token),
+    body: JSON.stringify({ property_id: propertyId }),
+  });
+  if (!res.ok) throw await parseError(res);
+}
+
+export async function apiRemoveFavorite(
+  propertyId: string,
+  token: string
+): Promise<void> {
+  const res = await fetch(`${API_BASE}/favorites/${propertyId}`, {
+    method: "DELETE",
+    headers: authHeaders(token),
+  });
+  if (!res.ok) throw await parseError(res);
+}
+
+export async function apiCreateLead(
+  data: {
+    name: string;
+    email: string;
+    phone?: string;
+    message?: string;
+    property_id?: string;
+  },
+  token: string
+): Promise<void> {
+  const res = await fetch(`${API_BASE}/leads`, {
+    method: "POST",
+    headers: authHeaders(token),
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw await parseError(res);
+}
