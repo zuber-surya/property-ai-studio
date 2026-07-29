@@ -8,6 +8,8 @@ from .nearby_landmark import router as nearby_landmark_router
 from .property_image import router as property_image_router
 from .favorite import router as favorite_router
 from .lead import router as lead_router
+from .ai import router as ai_router
+from .notification import router as notification_router
 
 api_router = APIRouter()
 
@@ -25,3 +27,7 @@ api_router.include_router(
 )
 api_router.include_router(favorite_router, prefix="/favorites", tags=["favorites"])
 api_router.include_router(lead_router, prefix="/leads", tags=["leads"])
+api_router.include_router(ai_router, prefix="/ai", tags=["ai"])
+api_router.include_router(
+    notification_router, prefix="/notifications", tags=["notifications"]
+)

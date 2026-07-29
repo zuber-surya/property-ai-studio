@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { RotateCcw, SlidersHorizontal, Search } from "lucide-react";
 import { apiListProperties, type Property } from "@/src/lib/api";
 import { PropertyCard } from "@/src/components/property/PropertyCard";
+import { AISearchBar } from "@/src/components/property/AISearchBar";
 
 const PROPERTY_TYPES = ["Residential", "Commercial", "Industrial", "Land"];
 
@@ -12,6 +13,7 @@ export function PropertySearchPage() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [aiMeta, setAiMeta] = useState<string | null>(null);
 
   const [q, setQ] = useState("");
   const [location, setLocation] = useState("");
@@ -26,6 +28,7 @@ export function PropertySearchPage() {
   async function load() {
     setLoading(true);
     setError(null);
+    setAiMeta(null);
     try {
       const data = await apiListProperties({
         skip: 0,
@@ -65,13 +68,38 @@ export function PropertySearchPage() {
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mb-8 space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight text-stone-900">
-          Find your next property
-        </h1>
-        <p className="text-stone-600">
-          Filter by location, price, bedrooms, and property type.
-        </p>
+      <div className="mb-8 space-y-4">
+        <div className="space-y-2">
+          <h1 className="text-3xl font-bold tracking-tight text-stone-900">
+            Find your next property
+          </h1>
+          <p className="text-stone-600">
+            Filter by location, price, bedrooms, and property type — or describe
+            what you want in plain English.
+          </p>
+        </div>
+        <AISearchBar
+          onResults={(properties, meta) => {
+            setItems(properties);
+            setTotal(properties.length);
+            setError(null);
+            setAiMeta(
+              meta.message ||
+                (meta.intent
+                  ? `AI understood: ${meta.intent}${meta.fallback ? " (fallback)" : ""}`
+                  : meta.fallback
+                    ? "Keyword fallback search"
+                    : "AI search results")
+            );
+          }}
+          onError={(message) => {
+            setError(message);
+            setAiMeta(null);
+          }}
+        />
+        {aiMeta && (
+          <p className="text-sm text-emerald-700">{aiMeta}</p>
+        )}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">

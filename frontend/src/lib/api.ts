@@ -276,3 +276,123 @@ export async function apiCreateLead(
   });
   if (!res.ok) throw await parseError(res);
 }
+
+export interface Lead {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string | null;
+  message?: string | null;
+  status: string;
+  property_id?: string | null;
+  user_id?: string | null;
+  created_at: string;
+}
+
+export async function apiListLeads(token: string): Promise<Lead[]> {
+  const res = await fetch(`${API_BASE}/leads`, { headers: authHeaders(token) });
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
+
+export async function apiGetLead(id: string, token: string): Promise<Lead> {
+  const res = await fetch(`${API_BASE}/leads/${id}`, {
+    headers: authHeaders(token),
+  });
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
+
+export async function apiUpdateLead(
+  id: string,
+  data: Partial<Pick<Lead, "status" | "name" | "email" | "phone" | "message">>,
+  token: string
+): Promise<Lead> {
+  const res = await fetch(`${API_BASE}/leads/${id}`, {
+    method: "PUT",
+    headers: authHeaders(token),
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
+
+export interface AISearchResult {
+  success: boolean;
+  extractedIntent?: string | null;
+  filters: Record<string, unknown>;
+  matchedProperties: { id: string; matchScore: number; reason: string }[];
+  properties: Property[];
+  fallback: boolean;
+  message?: string | null;
+}
+
+export async function apiAISearch(
+  query: string,
+  token: string
+): Promise<AISearchResult> {
+  const res = await fetch(`${API_BASE}/ai/search`, {
+    method: "POST",
+    headers: authHeaders(token),
+    body: JSON.stringify({ query }),
+  });
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
+
+export async function apiAIChat(
+  message: string,
+  token: string,
+  history?: { role: string; content: string }[]
+): Promise<{ success: boolean; reply: string; fallback: boolean }> {
+  const res = await fetch(`${API_BASE}/ai/chat`, {
+    method: "POST",
+    headers: authHeaders(token),
+    body: JSON.stringify({ message, history }),
+  });
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
+
+export interface AppNotification {
+  id: string;
+  user_id: string;
+  title: string;
+  message: string;
+  type: string;
+  read: boolean;
+  priority?: string | null;
+  target_tab?: string | null;
+  property_id?: string | null;
+  created_at: string;
+}
+
+export async function apiListNotifications(
+  token: string
+): Promise<AppNotification[]> {
+  const res = await fetch(`${API_BASE}/notifications`, {
+    headers: authHeaders(token),
+  });
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
+
+export async function apiMarkNotificationRead(
+  id: string,
+  token: string
+): Promise<AppNotification> {
+  const res = await fetch(`${API_BASE}/notifications/${id}/read`, {
+    method: "POST",
+    headers: authHeaders(token),
+  });
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
+
+export async function apiMarkAllNotificationsRead(token: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/notifications/read-all`, {
+    method: "POST",
+    headers: authHeaders(token),
+  });
+  if (!res.ok) throw await parseError(res);
+}
