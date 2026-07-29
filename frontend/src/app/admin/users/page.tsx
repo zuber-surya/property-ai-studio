@@ -1,8 +1,5 @@
+import { AdminUsersView } from "@/src/components/admin/AdminUsersView";
+
 export default function Page() {
-  return (
-    <div>
-      <h1 className="text-2xl font-bold text-slate-900">Users</h1>
-      <p className="mt-2 text-slate-600">Shell route ready for user management.</p>
-    </div>
-  );
+  return <AdminUsersView />;
 }

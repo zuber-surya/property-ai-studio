@@ -274,6 +274,19 @@ AI search/chat/loan features need a valid `GEMINI_API_KEY`. Without it, the UI s
 
 > Do not run Option B frontend and Option C at the same time — both default to port `3000`.
 
+### Deployment & monitoring (MVP)
+
+1. **Environment**
+   - Backend: `SECRET_KEY`, Postgres URL, optional `GEMINI_API_KEY`
+   - Frontend: `NEXT_PUBLIC_API_URL` (default `http://localhost:8000/api/v1`)
+2. **Migrations**: `cd backend && alembic upgrade head` (includes `cms_pages`, notifications)
+3. **Docker**: `docker-compose up --build` for API + DB + frontend
+4. **Health checks**
+   - Liveness: `GET /health`
+   - Readiness (DB): `GET /api/v1/health`
+   - Admin snapshot: `GET /api/v1/admin/stats` (JWT admin)
+5. Seed CMS pages from Admin → CMS (`about`, `contact`) and publish them for `/about` and `/contact`.
+
 ### Development Guidelines
 
 1. **Backend**:

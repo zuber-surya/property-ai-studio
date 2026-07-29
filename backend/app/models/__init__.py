@@ -7,3 +7,4 @@ from .nearby_landmark import NearbyLandmark
 from .favorite import Favorite
 from .lead import Lead
 from .notification import Notification
+from .cms_page import CmsPage
