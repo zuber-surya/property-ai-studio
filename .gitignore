@@ -6,3 +6,23 @@ coverage/
 *.log
 .env*
 !.env.example
+!.env.local.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+*.db
+*.bak
+*.backup
+
+# Next.js
+frontend/.next/
+.next/
+
+# IDE / local
+.claude/
+.idea/
+.vscode/
