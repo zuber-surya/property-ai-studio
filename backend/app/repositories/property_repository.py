@@ -19,6 +19,7 @@ class PropertyRepository(BaseRepository[Property]):
         price_min: Optional[float] = None,
         price_max: Optional[float] = None,
         bedrooms: Optional[int] = None,
+        bathrooms: Optional[float] = None,
         property_type: Optional[str] = None,
         location: Optional[str] = None,
         sort_by: str = "newest",
@@ -38,6 +39,8 @@ class PropertyRepository(BaseRepository[Property]):
             query = query.filter(Property.price <= price_max)
         if bedrooms is not None:
             query = query.filter(Property.bedrooms >= bedrooms)
+        if bathrooms is not None:
+            query = query.filter(Property.bathrooms >= bathrooms)
         if property_type:
             query = query.filter(Property.property_type == property_type)
         if location:

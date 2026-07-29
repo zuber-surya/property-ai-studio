@@ -1,3 +1,5 @@
+import { clearTokens, getRefreshToken, setTokens } from "@/src/lib/auth-storage";
+
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
@@ -65,6 +67,16 @@ export async function apiRegister(
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
+  });
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
+
+export async function apiRefresh(refreshToken: string): Promise<TokenResponse> {
+  const res = await fetch(`${API_BASE}/auth/refresh`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ refresh_token: refreshToken }),
   });
   if (!res.ok) throw await parseError(res);
   return res.json();
@@ -146,6 +158,37 @@ function authHeaders(token?: string | null): HeadersInit {
   return headers;
 }
 
+async function authFetch(
+  url: string,
+  init: RequestInit = {},
+  token?: string | null
+): Promise<Response> {
+  const res = await fetch(url, {
+    ...init,
+    headers: { ...authHeaders(token), ...(init.headers || {}) },
+  });
+
+  if (res.status !== 401 || !token) return res;
+
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) return res;
+
+  try {
+    const next = await apiRefresh(refreshToken);
+    setTokens(next.access_token, next.refresh_token);
+    return fetch(url, {
+      ...init,
+      headers: {
+        ...authHeaders(next.access_token),
+        ...(init.headers || {}),
+      },
+    });
+  } catch {
+    clearTokens();
+    return res;
+  }
+}
+
 export async function apiListProperties(
   params: {
     skip?: number;
@@ -154,6 +197,7 @@ export async function apiListProperties(
     price_min?: number;
     price_max?: number;
     bedrooms?: number;
+    bathrooms?: number;
     property_type?: string;
     location?: string;
     sort_by?: "newest" | "price-asc" | "price-desc";
@@ -167,13 +211,12 @@ export async function apiListProperties(
   if (params.price_min != null) qs.set("price_min", String(params.price_min));
   if (params.price_max != null) qs.set("price_max", String(params.price_max));
   if (params.bedrooms != null) qs.set("bedrooms", String(params.bedrooms));
+  if (params.bathrooms != null) qs.set("bathrooms", String(params.bathrooms));
   if (params.property_type) qs.set("property_type", params.property_type);
   if (params.location) qs.set("location", params.location);
   if (params.sort_by) qs.set("sort_by", params.sort_by);
 
-  const res = await fetch(`${API_BASE}/properties?${qs.toString()}`, {
-    headers: authHeaders(token),
-  });
+  const res = await authFetch(`${API_BASE}/properties?${qs.toString()}`, {}, token);
   if (!res.ok) throw await parseError(res);
   return res.json();
 }
@@ -182,9 +225,7 @@ export async function apiGetProperty(
   id: string,
   token?: string | null
 ): Promise<Property> {
-  const res = await fetch(`${API_BASE}/properties/${id}`, {
-    headers: authHeaders(token),
-  });
+  const res = await authFetch(`${API_BASE}/properties/${id}`, {}, token);
   if (!res.ok) throw await parseError(res);
   return res.json();
 }
@@ -193,11 +234,14 @@ export async function apiCreateProperty(
   data: PropertyCreateInput,
   token: string
 ): Promise<Property> {
-  const res = await fetch(`${API_BASE}/properties`, {
-    method: "POST",
-    headers: authHeaders(token),
-    body: JSON.stringify(data),
-  });
+  const res = await authFetch(
+    `${API_BASE}/properties`,
+    {
+      method: "POST",
+      body: JSON.stringify(data),
+    },
+    token
+  );
   if (!res.ok) throw await parseError(res);
   return res.json();
 }
@@ -207,11 +251,14 @@ export async function apiUpdateProperty(
   data: Partial<PropertyCreateInput>,
   token: string
 ): Promise<Property> {
-  const res = await fetch(`${API_BASE}/properties/${id}`, {
-    method: "PUT",
-    headers: authHeaders(token),
-    body: JSON.stringify(data),
-  });
+  const res = await authFetch(
+    `${API_BASE}/properties/${id}`,
+    {
+      method: "PUT",
+      body: JSON.stringify(data),
+    },
+    token
+  );
   if (!res.ok) throw await parseError(res);
   return res.json();
 }
@@ -220,18 +267,17 @@ export async function apiDeleteProperty(
   id: string,
   token: string
 ): Promise<Property> {
-  const res = await fetch(`${API_BASE}/properties/${id}`, {
-    method: "DELETE",
-    headers: authHeaders(token),
-  });
+  const res = await authFetch(
+    `${API_BASE}/properties/${id}`,
+    { method: "DELETE" },
+    token
+  );
   if (!res.ok) throw await parseError(res);
   return res.json();
 }
 
 export async function apiListFavorites(token: string): Promise<Property[]> {
-  const res = await fetch(`${API_BASE}/favorites`, {
-    headers: authHeaders(token),
-  });
+  const res = await authFetch(`${API_BASE}/favorites`, {}, token);
   if (!res.ok) throw await parseError(res);
   return res.json();
 }
@@ -240,11 +286,14 @@ export async function apiAddFavorite(
   propertyId: string,
   token: string
 ): Promise<void> {
-  const res = await fetch(`${API_BASE}/favorites`, {
-    method: "POST",
-    headers: authHeaders(token),
-    body: JSON.stringify({ property_id: propertyId }),
-  });
+  const res = await authFetch(
+    `${API_BASE}/favorites`,
+    {
+      method: "POST",
+      body: JSON.stringify({ property_id: propertyId }),
+    },
+    token
+  );
   if (!res.ok) throw await parseError(res);
 }
 
@@ -252,10 +301,11 @@ export async function apiRemoveFavorite(
   propertyId: string,
   token: string
 ): Promise<void> {
-  const res = await fetch(`${API_BASE}/favorites/${propertyId}`, {
-    method: "DELETE",
-    headers: authHeaders(token),
-  });
+  const res = await authFetch(
+    `${API_BASE}/favorites/${propertyId}`,
+    { method: "DELETE" },
+    token
+  );
   if (!res.ok) throw await parseError(res);
 }
 
@@ -267,13 +317,16 @@ export async function apiCreateLead(
     message?: string;
     property_id?: string;
   },
-  token: string
+  token?: string | null
 ): Promise<void> {
-  const res = await fetch(`${API_BASE}/leads`, {
-    method: "POST",
-    headers: authHeaders(token),
-    body: JSON.stringify(data),
-  });
+  const res = await authFetch(
+    `${API_BASE}/leads`,
+    {
+      method: "POST",
+      body: JSON.stringify(data),
+    },
+    token
+  );
   if (!res.ok) throw await parseError(res);
 }
 
@@ -290,15 +343,13 @@ export interface Lead {
 }
 
 export async function apiListLeads(token: string): Promise<Lead[]> {
-  const res = await fetch(`${API_BASE}/leads`, { headers: authHeaders(token) });
+  const res = await authFetch(`${API_BASE}/leads`, {}, token);
   if (!res.ok) throw await parseError(res);
   return res.json();
 }
 
 export async function apiGetLead(id: string, token: string): Promise<Lead> {
-  const res = await fetch(`${API_BASE}/leads/${id}`, {
-    headers: authHeaders(token),
-  });
+  const res = await authFetch(`${API_BASE}/leads/${id}`, {}, token);
   if (!res.ok) throw await parseError(res);
   return res.json();
 }
@@ -308,11 +359,14 @@ export async function apiUpdateLead(
   data: Partial<Pick<Lead, "status" | "name" | "email" | "phone" | "message">>,
   token: string
 ): Promise<Lead> {
-  const res = await fetch(`${API_BASE}/leads/${id}`, {
-    method: "PUT",
-    headers: authHeaders(token),
-    body: JSON.stringify(data),
-  });
+  const res = await authFetch(
+    `${API_BASE}/leads/${id}`,
+    {
+      method: "PUT",
+      body: JSON.stringify(data),
+    },
+    token
+  );
   if (!res.ok) throw await parseError(res);
   return res.json();
 }
@@ -331,11 +385,14 @@ export async function apiAISearch(
   query: string,
   token: string
 ): Promise<AISearchResult> {
-  const res = await fetch(`${API_BASE}/ai/search`, {
-    method: "POST",
-    headers: authHeaders(token),
-    body: JSON.stringify({ query }),
-  });
+  const res = await authFetch(
+    `${API_BASE}/ai/search`,
+    {
+      method: "POST",
+      body: JSON.stringify({ query }),
+    },
+    token
+  );
   if (!res.ok) throw await parseError(res);
   return res.json();
 }
@@ -345,11 +402,14 @@ export async function apiAIChat(
   token: string,
   history?: { role: string; content: string }[]
 ): Promise<{ success: boolean; reply: string; fallback: boolean }> {
-  const res = await fetch(`${API_BASE}/ai/chat`, {
-    method: "POST",
-    headers: authHeaders(token),
-    body: JSON.stringify({ message, history }),
-  });
+  const res = await authFetch(
+    `${API_BASE}/ai/chat`,
+    {
+      method: "POST",
+      body: JSON.stringify({ message, history }),
+    },
+    token
+  );
   if (!res.ok) throw await parseError(res);
   return res.json();
 }
@@ -370,9 +430,7 @@ export interface AppNotification {
 export async function apiListNotifications(
   token: string
 ): Promise<AppNotification[]> {
-  const res = await fetch(`${API_BASE}/notifications`, {
-    headers: authHeaders(token),
-  });
+  const res = await authFetch(`${API_BASE}/notifications`, {}, token);
   if (!res.ok) throw await parseError(res);
   return res.json();
 }
@@ -381,19 +439,21 @@ export async function apiMarkNotificationRead(
   id: string,
   token: string
 ): Promise<AppNotification> {
-  const res = await fetch(`${API_BASE}/notifications/${id}/read`, {
-    method: "POST",
-    headers: authHeaders(token),
-  });
+  const res = await authFetch(
+    `${API_BASE}/notifications/${id}/read`,
+    { method: "POST" },
+    token
+  );
   if (!res.ok) throw await parseError(res);
   return res.json();
 }
 
 export async function apiMarkAllNotificationsRead(token: string): Promise<void> {
-  const res = await fetch(`${API_BASE}/notifications/read-all`, {
-    method: "POST",
-    headers: authHeaders(token),
-  });
+  const res = await authFetch(
+    `${API_BASE}/notifications/read-all`,
+    { method: "POST" },
+    token
+  );
   if (!res.ok) throw await parseError(res);
 }
 
@@ -406,7 +466,7 @@ export interface AdminUser {
 }
 
 export async function apiListUsers(token: string): Promise<AdminUser[]> {
-  const res = await fetch(`${API_BASE}/users`, { headers: authHeaders(token) });
+  const res = await authFetch(`${API_BASE}/users`, {}, token);
   if (!res.ok) throw await parseError(res);
   return res.json();
 }
@@ -416,11 +476,14 @@ export async function apiUpdateUser(
   data: Partial<Pick<AdminUser, "role" | "is_active" | "email">>,
   token: string
 ): Promise<AdminUser> {
-  const res = await fetch(`${API_BASE}/users/${id}`, {
-    method: "PUT",
-    headers: authHeaders(token),
-    body: JSON.stringify(data),
-  });
+  const res = await authFetch(
+    `${API_BASE}/users/${id}`,
+    {
+      method: "PUT",
+      body: JSON.stringify(data),
+    },
+    token
+  );
   if (!res.ok) throw await parseError(res);
   return res.json();
 }
@@ -436,9 +499,7 @@ export interface CmsPage {
 }
 
 export async function apiListCmsPages(token: string): Promise<CmsPage[]> {
-  const res = await fetch(`${API_BASE}/cms/pages`, {
-    headers: authHeaders(token),
-  });
+  const res = await authFetch(`${API_BASE}/cms/pages`, {}, token);
   if (!res.ok) throw await parseError(res);
   return res.json();
 }
@@ -447,11 +508,14 @@ export async function apiCreateCmsPage(
   data: Omit<CmsPage, "id" | "created_at" | "updated_at">,
   token: string
 ): Promise<CmsPage> {
-  const res = await fetch(`${API_BASE}/cms/pages`, {
-    method: "POST",
-    headers: authHeaders(token),
-    body: JSON.stringify(data),
-  });
+  const res = await authFetch(
+    `${API_BASE}/cms/pages`,
+    {
+      method: "POST",
+      body: JSON.stringify(data),
+    },
+    token
+  );
   if (!res.ok) throw await parseError(res);
   return res.json();
 }
@@ -461,20 +525,24 @@ export async function apiUpdateCmsPage(
   data: Partial<Omit<CmsPage, "id" | "created_at" | "updated_at">>,
   token: string
 ): Promise<CmsPage> {
-  const res = await fetch(`${API_BASE}/cms/pages/${id}`, {
-    method: "PUT",
-    headers: authHeaders(token),
-    body: JSON.stringify(data),
-  });
+  const res = await authFetch(
+    `${API_BASE}/cms/pages/${id}`,
+    {
+      method: "PUT",
+      body: JSON.stringify(data),
+    },
+    token
+  );
   if (!res.ok) throw await parseError(res);
   return res.json();
 }
 
 export async function apiDeleteCmsPage(id: string, token: string): Promise<void> {
-  const res = await fetch(`${API_BASE}/cms/pages/${id}`, {
-    method: "DELETE",
-    headers: authHeaders(token),
-  });
+  const res = await authFetch(
+    `${API_BASE}/cms/pages/${id}`,
+    { method: "DELETE" },
+    token
+  );
   if (!res.ok) throw await parseError(res);
 }
 
@@ -496,9 +564,7 @@ export interface AdminStats {
 }
 
 export async function apiAdminStats(token: string): Promise<AdminStats> {
-  const res = await fetch(`${API_BASE}/admin/stats`, {
-    headers: authHeaders(token),
-  });
+  const res = await authFetch(`${API_BASE}/admin/stats`, {}, token);
   if (!res.ok) throw await parseError(res);
   return res.json();
 }

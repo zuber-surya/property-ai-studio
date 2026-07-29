@@ -84,7 +84,7 @@ property-ai-studio/
 
 **DevOps:**
 - Docker & Docker Compose
-- GitHub Actions ready (to be configured)
+- GitHub Actions CI (backend smoke tests + frontend build)
 
 ### Key Features Implemented
 
@@ -129,6 +129,8 @@ cd property-ai-studio
 ```bash
 docker-compose up --build
 ```
+
+This boots Postgres, runs backend migrations automatically, seeds a local admin user, then starts API + frontend.
 
 Or with Make:
 
@@ -188,6 +190,9 @@ POSTGRES_USER=postgres
 POSTGRES_PASSWORD=password
 POSTGRES_DB=property_ai_studio
 DEBUG=true
+GEMINI_API_KEY=optional-gemini-key
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=Admin123!
 ```
 
 > If you use Docker Postgres on host port `5433`, ensure your DB client/tooling targets `localhost:5433`. The app defaults to Postgres port `5432` unless your local Postgres is also on `5432`.

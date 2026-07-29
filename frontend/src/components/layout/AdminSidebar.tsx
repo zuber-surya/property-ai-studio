@@ -7,11 +7,8 @@ import {
   LayoutGrid,
   Building2,
   Users,
-  Briefcase,
   UserCheck,
-  Bot,
   Edit3,
-  BarChart3,
   Bell,
   PanelLeftClose,
   PanelLeftOpen,
@@ -21,12 +18,9 @@ export const ADMIN_MENU_ITEMS = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutGrid },
   { href: "/admin/properties", label: "Properties", icon: Building2 },
   { href: "/admin/leads", label: "Leads", icon: UserCheck },
-  { href: "/admin/agents", label: "Agents", icon: Briefcase },
   { href: "/admin/users", label: "Users", icon: Users },
-  { href: "/admin/ai-config", label: "AI Configuration", icon: Bot },
   { href: "/admin/cms", label: "CMS", icon: Edit3 },
-  { href: "/admin/reports", label: "Reports", icon: BarChart3 },
-  { href: "/admin/notifications", label: "Notification Rules", icon: Bell },
+  { href: "/admin/notifications", label: "Notifications", icon: Bell },
 ] as const;
 
 export function AdminSidebar() {

@@ -19,6 +19,7 @@ export function PropertySearchPage() {
   const [location, setLocation] = useState("");
   const [propertyType, setPropertyType] = useState("");
   const [bedrooms, setBedrooms] = useState<number | "">("");
+  const [bathrooms, setBathrooms] = useState<number | "">("");
   const [priceMin, setPriceMin] = useState<number | "">("");
   const [priceMax, setPriceMax] = useState<number | "">("");
   const [sortBy, setSortBy] = useState<"newest" | "price-asc" | "price-desc">(
@@ -37,6 +38,7 @@ export function PropertySearchPage() {
         location: location || undefined,
         property_type: propertyType || undefined,
         bedrooms: bedrooms === "" ? undefined : Number(bedrooms),
+        bathrooms: bathrooms === "" ? undefined : Number(bathrooms),
         price_min: priceMin === "" ? undefined : Number(priceMin),
         price_max: priceMax === "" ? undefined : Number(priceMax),
         sort_by: sortBy,
@@ -61,6 +63,7 @@ export function PropertySearchPage() {
     setLocation("");
     setPropertyType("");
     setBedrooms("");
+    setBathrooms("");
     setPriceMin("");
     setPriceMax("");
     setSortBy("newest");
@@ -163,23 +166,42 @@ export function PropertySearchPage() {
             </div>
           </div>
 
-          <label className="block space-y-1.5">
-            <span className="text-xs font-bold text-stone-800">Bedrooms (min)</span>
-            <select
-              value={bedrooms}
-              onChange={(e) =>
-                setBedrooms(e.target.value === "" ? "" : Number(e.target.value))
-              }
-              className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs outline-none focus:bg-white focus:ring-2 focus:ring-stone-900"
-            >
-              <option value="">Any</option>
-              {[1, 2, 3, 4, 5].map((n) => (
-                <option key={n} value={n}>
-                  {n}+
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="grid grid-cols-2 gap-2">
+            <label className="block space-y-1.5">
+              <span className="text-xs font-bold text-stone-800">Bedrooms (min)</span>
+              <select
+                value={bedrooms}
+                onChange={(e) =>
+                  setBedrooms(e.target.value === "" ? "" : Number(e.target.value))
+                }
+                className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs outline-none focus:bg-white focus:ring-2 focus:ring-stone-900"
+              >
+                <option value="">Any</option>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <option key={n} value={n}>
+                    {n}+
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block space-y-1.5">
+              <span className="text-xs font-bold text-stone-800">Bathrooms (min)</span>
+              <select
+                value={bathrooms}
+                onChange={(e) =>
+                  setBathrooms(e.target.value === "" ? "" : Number(e.target.value))
+                }
+                className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs outline-none focus:bg-white focus:ring-2 focus:ring-stone-900"
+              >
+                <option value="">Any</option>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <option key={n} value={n}>
+                    {n}+
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
 
           <div className="grid grid-cols-2 gap-2">
             <label className="block space-y-1.5">

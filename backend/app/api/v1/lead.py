@@ -3,7 +3,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_active_user, require_roles
+from app.api.deps import get_optional_user, require_roles
 from app.db.session import get_db
 from app.exceptions import NotFoundError
 from app.models import User
@@ -41,7 +41,7 @@ def _notify_admins_of_lead(db: Session, lead: Lead) -> None:
 def create_lead(
     body: LeadCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_active_user),
+    current_user: User | None = Depends(get_optional_user),
 ):
     if body.property_id:
         prop = (
@@ -58,7 +58,7 @@ def create_lead(
         phone=body.phone,
         message=body.message,
         property_id=body.property_id,
-        user_id=current_user.id,
+        user_id=current_user.id if current_user else None,
         status="New",
     )
     db.add(lead)
