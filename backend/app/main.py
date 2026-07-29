@@ -85,4 +85,5 @@ async def root():
 
 @app.get("/health")
 async def health_check():
-    return {"status": "healthy"}
+    """Lightweight liveness probe. Prefer /api/v1/health for DB-aware status."""
+    return {"status": "healthy", "version": "0.1.0"}

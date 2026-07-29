@@ -60,9 +60,18 @@ export function SiteFooter() {
             Legal
           </h4>
           <ul className="space-y-2 text-stone-400">
+            <li>
+              <Link href="/about" className="hover:text-white">
+                About
+              </Link>
+            </li>
+            <li>
+              <Link href="/contact" className="hover:text-white">
+                Contact
+              </Link>
+            </li>
             <li>Terms of Service</li>
             <li>Privacy Policy</li>
-            <li>Equal Housing Opportunity</li>
           </ul>
         </div>
       </div>

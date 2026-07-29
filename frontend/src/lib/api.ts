@@ -396,3 +396,120 @@ export async function apiMarkAllNotificationsRead(token: string): Promise<void> 
   });
   if (!res.ok) throw await parseError(res);
 }
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  role: "admin" | "customer";
+  is_active: boolean;
+  created_at: string;
+}
+
+export async function apiListUsers(token: string): Promise<AdminUser[]> {
+  const res = await fetch(`${API_BASE}/users`, { headers: authHeaders(token) });
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
+
+export async function apiUpdateUser(
+  id: string,
+  data: Partial<Pick<AdminUser, "role" | "is_active" | "email">>,
+  token: string
+): Promise<AdminUser> {
+  const res = await fetch(`${API_BASE}/users/${id}`, {
+    method: "PUT",
+    headers: authHeaders(token),
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
+
+export interface CmsPage {
+  id: string;
+  slug: string;
+  title: string;
+  body: string;
+  published: boolean;
+  created_at: string;
+  updated_at?: string | null;
+}
+
+export async function apiListCmsPages(token: string): Promise<CmsPage[]> {
+  const res = await fetch(`${API_BASE}/cms/pages`, {
+    headers: authHeaders(token),
+  });
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
+
+export async function apiCreateCmsPage(
+  data: Omit<CmsPage, "id" | "created_at" | "updated_at">,
+  token: string
+): Promise<CmsPage> {
+  const res = await fetch(`${API_BASE}/cms/pages`, {
+    method: "POST",
+    headers: authHeaders(token),
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
+
+export async function apiUpdateCmsPage(
+  id: string,
+  data: Partial<Omit<CmsPage, "id" | "created_at" | "updated_at">>,
+  token: string
+): Promise<CmsPage> {
+  const res = await fetch(`${API_BASE}/cms/pages/${id}`, {
+    method: "PUT",
+    headers: authHeaders(token),
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
+
+export async function apiDeleteCmsPage(id: string, token: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/cms/pages/${id}`, {
+    method: "DELETE",
+    headers: authHeaders(token),
+  });
+  if (!res.ok) throw await parseError(res);
+}
+
+export async function apiGetPublicPage(slug: string): Promise<CmsPage> {
+  const res = await fetch(`${API_BASE}/pages/${slug}`);
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
+
+export interface AdminStats {
+  status: string;
+  database: string;
+  version: string;
+  users: number;
+  properties: number;
+  leads: number;
+  unread_notifications: number;
+  timestamp: string;
+}
+
+export async function apiAdminStats(token: string): Promise<AdminStats> {
+  const res = await fetch(`${API_BASE}/admin/stats`, {
+    headers: authHeaders(token),
+  });
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
+
+export async function apiHealth(): Promise<{
+  status: string;
+  version: string;
+  database: string;
+  timestamp: string;
+}> {
+  const res = await fetch(`${API_BASE}/health`);
+  if (!res.ok) throw await parseError(res);
+  return res.json();
+}
