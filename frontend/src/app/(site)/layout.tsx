@@ -1,5 +1,6 @@
 import { SiteFooter } from "@/src/components/layout/SiteFooter";
 import { SiteHeader } from "@/src/components/layout/SiteHeader";
+import { AIChatbot } from "@/src/components/ai/AIChatbot";
 
 export default function SiteLayout({
   children,
@@ -11,6 +12,7 @@ export default function SiteLayout({
       <SiteHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />
+      <AIChatbot />
     </div>
   );
 }

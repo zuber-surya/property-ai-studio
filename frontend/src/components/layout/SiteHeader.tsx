@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Building2, LayoutDashboard, LogIn, LogOut } from "lucide-react";
 import { useAuthStore } from "@/src/store/auth-store";
+import { NotificationsDropdown } from "@/src/components/layout/NotificationsDropdown";
 
 const customerLinks = [
   { href: "/", label: "Home" },
@@ -60,6 +61,7 @@ export function SiteHeader() {
 
           {user ? (
             <>
+              <NotificationsDropdown />
               <span className="hidden text-xs text-stone-500 sm:inline">
                 {user.email}
               </span>

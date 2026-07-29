@@ -1,8 +1,10 @@
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, EmailStr
+
+LeadStatus = Literal["New", "Qualified", "Showing", "Offer", "Closed"]
 
 
 class LeadCreate(BaseModel):
@@ -11,6 +13,14 @@ class LeadCreate(BaseModel):
     phone: Optional[str] = None
     message: Optional[str] = None
     property_id: Optional[UUID] = None
+
+
+class LeadUpdate(BaseModel):
+    status: Optional[LeadStatus] = None
+    name: Optional[str] = None
+    email: Optional[EmailStr] = None
+    phone: Optional[str] = None
+    message: Optional[str] = None
 
 
 class LeadInDB(BaseModel):

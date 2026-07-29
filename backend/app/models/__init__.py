@@ -6,3 +6,4 @@ from .property_amenity import PropertyAmenity
 from .nearby_landmark import NearbyLandmark
 from .favorite import Favorite
 from .lead import Lead
+from .notification import Notification
